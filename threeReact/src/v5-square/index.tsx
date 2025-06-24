@@ -25,9 +25,9 @@ export default () => (
       <Main />
 
       <OrbitControls
-        dampingFactor={1}
-        autoRotate={true}
-        autoRotateSpeed={0.1}
+      // dampingFactor={1}
+      // autoRotate={true}
+      // autoRotateSpeed={0.1}
       />
     </Canvas>
   </>
