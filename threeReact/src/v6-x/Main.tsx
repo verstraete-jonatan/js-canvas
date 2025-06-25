@@ -27,30 +27,58 @@ let analyzer: AnalyserNode | null,
 
 type Vec = Pick<Vector3, "x" | "y" | "z">;
 const PI = Math.PI;
-const PI2 = Math.PI * 2;
+const PI2 = PI * 2;
+const goldenRatio = (1 + Math.sqrt(5)) / 2;
+const goldenPi2 = 2 * PI * goldenRatio;
+const { sin, tan, cos, cosh, sinh, tanh, acos, asin, atan, atan2, hypot } =
+  Math;
+
+const radius = 2;
 
 class FrequencyVector {
   private prev: Vec;
   private index: number;
+  private freq: number;
 
   constructor(initialIndex: number) {
     this.prev = { x: 1, y: 1, z: 1 };
-    this.index = initialIndex;
+    this.index = initialIndex * 10;
+    this.freq = 1;
   }
 
-  update(bufferValue: number, dt = 0.01): Vec {
-    const frequency = (bufferValue / (bufferSize - 1)) * 100;
+  update(bufferValue: number, dt = 0.1): Vec {
+    // bufferValue = this.index * 1.2;
+    bufferValue += this.index;
+    // this.index += 0.01;
+    const frequency = bufferValue / (bufferSize - 1);
+    this.freq = frequency;
 
-    const x = Math.sin(PI2 * frequency * dt + this.prev.x);
-    const y = Math.cos(PI2 * frequency * dt + this.prev.y);
-    const z = Math.sin(PI2 * frequency * dt + this.prev.z);
+    const n = PI2 * frequency;
+    const i = (this.index + 1) / bufferSize;
+    const phi = acos(1 - (2 * (i + 0.5)) / bufferSize);
+
+    const theta = goldenPi2 * n * phi;
+
+    // const x = sin(n + this.prev.x);
+    // const y = sin(n + this.prev.y);
+    // const z = cos(n + this.prev.z);
+
+    // const x = sin(n + this.prev.x) * cos(n);
+    // const y = cos(n + this.prev.y);
+    // const z = cos(n + this.prev.z) * sin(n);
+
+    const x = radius * sin((theta + this.prev.x) * dt) * cos(theta);
+    const y = radius * cos((theta + this.prev.y) * dt) * x;
+    const z = radius * sin((theta + this.prev.z) * dt) * sin(theta) * y;
+
+    // let x = radius * sin(phi) * cos(theta);
+    // let y = radius * cos(phi);
+    // let z = radius * sin(phi) * sin(theta) + i * 1;
 
     this.prev = { x, y, z };
     return { x, y, z };
   }
 }
-
-const mapHeight = (n: number) => ((Math.abs(n) - 40) * MAX_HEIGHT) / (180 - 40);
 
 const instanceArgs = [
   new BoxGeometry(0.1, 0.1, 0.1),
@@ -92,14 +120,14 @@ const Main = () => {
       matrix.makeTranslation(x, y, z);
 
       meshRef.current.setMatrixAt(idx, matrix);
-      meshRef.current.setColorAt(
-        idx,
-        new Color(`hsl(${(270 / MAX_HEIGHT) * y}, 50%, 50%)`)
-      );
+      // meshRef.current.setColorAt(
+      //   idx,
+      //   new Color(`hsl(${(270 / MAX_HEIGHT) * y}, 50%, 50%)`)
+      // );
     });
 
     meshRef.current.instanceMatrix.needsUpdate = true;
-    meshRef.current.instanceColor.needsUpdate = true;
+    // meshRef.current.instanceColor.needsUpdate = true;
   }, [
     frequencyData.current,
     meshRef.current,
@@ -119,10 +147,15 @@ const Main = () => {
 
     analyzer = audioCtx.createAnalyser();
     analyzer.fftSize = FREQUENCY_DIVISIONS;
+    analyzer.smoothingTimeConstant = 0.99;
+    analyzer.channelCountMode = "max";
+
     dataArray = new Float32Array(analyzer.frequencyBinCount);
 
     audioSourceNode.connect(analyzer);
     analyzer.connect(audioCtx.destination);
+
+    // window.freqVecs = freqVecs.current;
   }, []);
 
   return (

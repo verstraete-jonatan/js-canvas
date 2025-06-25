@@ -1,4 +1,4 @@
-export const FREQUENCY_DIVISIONS = 512 * 1;
+export const FREQUENCY_DIVISIONS = 512 * 2;
 export const TIME_SEGMENTS = 200;
 export const MAX_HEIGHT = 20;
 

@@ -61,7 +61,7 @@ export const useAudioData = (
 
       analyzer = audioCtx.createAnalyser();
 
-      analyzer.smoothingTimeConstant = 0.9;
+      analyzer.smoothingTimeConstant = 0.99;
       analyzer.channelCountMode = "max";
 
       analyzer.fftSize = FREQUENCY_DIVISIONS;
