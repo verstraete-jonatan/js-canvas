@@ -24,6 +24,7 @@ import {
 let analyzer: AnalyserNode | null,
   dataArray: Float32Array,
   audioCtx: AudioContext | null;
+let globalInc = 0;
 
 type Vec = Pick<Vector3, "x" | "y" | "z">;
 const PI = Math.PI;
@@ -67,13 +68,14 @@ class FrequencyVector {
     // const y = cos(n + this.prev.y);
     // const z = cos(n + this.prev.z) * sin(n);
 
-    const x = radius * sin((theta + this.prev.x) * dt) * cos(theta);
-    const y = radius * cos((theta + this.prev.y) * dt) * x;
-    const z = radius * sin((theta + this.prev.z) * dt) * sin(theta) * y;
+    let x = radius * sin((theta + this.prev.x) * dt) * cos(theta);
+    let y = radius * cos((theta + this.prev.y) * dt);
+    let z = radius * sin((theta + this.prev.z) * dt) * sin(theta);
 
-    // let x = radius * sin(phi) * cos(theta);
-    // let y = radius * cos(phi);
-    // let z = radius * sin(phi) * sin(theta) + i * 1;
+    const [_x, _y, _z] = [x, y, z];
+    x *= tanh(_y) * sinh(_x);
+    y *= tanh(_z) * sinh(_y);
+    z *= tanh(_x) * sinh(_z);
 
     this.prev = { x, y, z };
     return { x, y, z };
@@ -103,7 +105,7 @@ const Main = () => {
 
   useFrame(() => {
     if (analyzer && dataArray && !paused.current) {
-      analyzer.getFloatFrequencyData(dataArray);
+      analyzer.getFloatFrequencyData(dataArray as any);
       requestAnimationFrame(updateMesh);
     }
   });
@@ -113,16 +115,18 @@ const Main = () => {
     if (!Number.isFinite(audioData[0])) {
       return;
     }
+    globalInc += 0.1;
 
     freqVecs.current.forEach((instance, idx) => {
       let { x, y, z } = instance.update(audioData[idx]);
+      // let { x, y, z } = instance.update(idx + globalInc);
 
       matrix.makeTranslation(x, y, z);
 
       meshRef.current.setMatrixAt(idx, matrix);
       // meshRef.current.setColorAt(
       //   idx,
-      //   new Color(`hsl(${(270 / MAX_HEIGHT) * y}, 50%, 50%)`)
+      //   new Color(`hsl(${x * y * z * 1000}, 50%, 50%)`)
       // );
     });
 

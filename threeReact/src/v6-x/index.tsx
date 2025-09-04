@@ -2,10 +2,16 @@ import { useEffect, useRef, useState } from "react";
 import { Canvas } from "@react-three/fiber";
 import { Box, OrbitControls, Sphere } from "@react-three/drei";
 
-import Main from "./Main";
+import Main from "./Main copy";
+import "./face-it/src/faceModel";
 
 export default () => (
   <>
+    <canvas id="canvas"></canvas>
+    <canvas id="source"></canvas>
+    <canvas id="virtual"></canvas>
+    <video id="video" playsInline style={{ opacity: 0 }}></video>
+
     <Canvas>
       {/* <directionalLight
         // position={[TIME_SEGMENTS, MAX_HEIGHT * 1.5, 0]}

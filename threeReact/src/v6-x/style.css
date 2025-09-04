@@ -1,0 +1,27 @@
+* {
+  width: 100vw !important;
+  height: 100vh !important;
+  position: absolute;
+  padding: 0 !important;
+  margin: 0 !important;
+}
+
+#canvas {
+  z-index: 1000000;
+  /* opacity: 0.9; */
+  background: rgb(255, 255, 255);
+}
+
+#virtual {
+  z-index: 9999999;
+  opacity: 0.5;
+  display: none;
+}
+
+#source,
+video {
+  opacity: 0;
+}
+video {
+  display: none;
+}
