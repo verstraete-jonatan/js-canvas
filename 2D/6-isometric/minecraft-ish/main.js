@@ -52,7 +52,9 @@ class Grid {
   }
 
   draw() {
-    [...gridMap.values()].forEach((i) => i.draw());
+    for(const [k, v] of gridMap) {
+      v.draw()
+    }
   }
 
   generate() {
@@ -145,7 +147,10 @@ const main = () => {
   };
   zoff = 1;
 
+  let times = []
+
   const animate = async () => {
+    const t = Date.now()
     clear();
 
     ctx.translate(spX, spY);
@@ -156,9 +161,12 @@ const main = () => {
 
     ctx.translate(-spX, -spY);
     zoff += 0.05;
-    await pauseHalt();
-    await sleep(0.5);
-    // requestAnimationFrame(animate)
+    // await pauseHalt();
+    // await sleep(0.5);
+    const n = Date.now()-t
+    times.push(n)
+    console.log(n, times.average())
+    requestAnimationFrame(animate)
   };
   animate();
 };
